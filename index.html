@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api.github.com">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Dev Detective - A modern SaaS dashboard to search GitHub users, explore repositories, and run developer comparisons in Battle Mode.">
+  <title>Dev Detective // GitHub Search & Battle Arena</title>
+
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+  </noscript>
+
+  <link rel="canonical" href="https://github-search-battle.example.com/">
+  <meta property="og:title" content="Dev Detective // GitHub Search & Battle Arena">
+  <meta property="og:description" content="Search GitHub users, explore repositories, and run developer comparisons in Battle Mode.">
+  <meta property="og:type" content="website">
+  <meta name="robots" content="index, follow">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <header class="app-header">
+      <div class="logo-container">
+        <h1>Dev Detective</h1>
+      </div>
+      <div class="controls-container">
+        <div class="mode-toggle-container">
+          <span class="mode-toggle-label" id="mode-label">Battle Mode</span>
+          <label class="switch" for="mode-toggle-checkbox">
+            <input type="checkbox" id="mode-toggle-checkbox" role="switch" aria-checked="false" aria-labelledby="mode-label">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button id="theme-toggle" class="btn-theme-toggle" aria-label="Toggle light/dark theme">
+          <span id="theme-text">LIGHT</span>
+          <span id="theme-icon" aria-hidden="true">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="app-main">
+
+      <section id="single-search-view" class="fade-in">
+        <form id="single-search-form" class="search-form" aria-label="GitHub User Search">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <label for="search-input" class="sr-only">GitHub Username</label>
+          <input type="search" id="search-input" class="search-input" placeholder="Search GitHub username..." required>
+          <button type="submit" class="btn-primary">Search</button>
+        </form>
+
+        <div class="relative-container" style="position: relative; margin-top: 1.5rem;">
+          <div id="global-loader" class="loader-overlay" aria-live="polite" aria-label="Loading profile data">
+            <div class="spinner"></div>
+          </div>
+          <div id="user-card-container"></div>
+        </div>
+      </section>
+
+      <section id="battle-view" class="fade-in" style="display: none;">
+        <div class="battle-inputs-card card">
+          <form id="battle-form" aria-label="GitHub User Battle">
+            <div class="battle-fields">
+              <div class="battle-field-group">
+                <label for="user-a-input">Contestant A</label>
+                <div class="battle-input-wrapper">
+                  <input type="text" id="user-a-input" placeholder="e.g. torvalds" required>
+                </div>
+              </div>
+              <div class="battle-field-group">
+                <label for="user-b-input">Contestant B</label>
+                <div class="battle-input-wrapper">
+                  <input type="text" id="user-b-input" placeholder="e.g. octocat" required>
+                </div>
+              </div>
+            </div>
+            <div class="battle-action">
+              <button type="submit" class="btn-primary btn-brawl">Brawl ⚔️</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="relative-container" style="position: relative; min-height: 200px;">
+          <div id="battle-loader" class="loader-overlay" aria-live="polite" aria-label="Loading battle data">
+            <div class="spinner"></div>
+          </div>
+          <div id="battle-results-container"></div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
