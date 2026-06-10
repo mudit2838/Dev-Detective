@@ -6,7 +6,7 @@ A GitHub Profile Search and Battle application built using **HTML, CSS, and Java
 
 **Live Website:** [https://dev-detective-pi-seven.vercel.app]
 
-**GitHub Repository:** [Add Repository Link]
+**GitHub Repository:** [https://github.com/mudit2838/Dev-Detective.git]
 
 ---
 
