@@ -58,6 +58,7 @@ async function handleSingleSearch(e) {
     const user = await getUser(query, signal);
     const repos = await getUserRepos(user.repos_url, signal);
     setState({ user, repos, error: null, loading: false });
+    localStorage.setItem('lastUser', user.login);
   } catch (error) {
     if (error.name === 'AbortError') return;
     setState({ error: error.message, user: null, repos: [], loading: false });
@@ -82,7 +83,9 @@ async function loadDefaultUser() {
 
   setState({ loading: true, error: null, user: null, repos: [] });
   try {
-    const user = await getUser('octocat', signal);
+    const savedUsername = localStorage.getItem('lastUser');
+    const username = savedUsername || 'octocat';
+    const user = await getUser(username, signal);
     const repos = await getUserRepos(user.repos_url, signal);
     setState({ user, repos, error: null, loading: false });
   } catch (error) {

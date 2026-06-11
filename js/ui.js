@@ -23,7 +23,7 @@ const LANG_COLORS = {
 
 function escapeHTML(str) {
   if (!str) return '';
-  return str.replace(/[&<>'"]/g, 
+  return str.replace(/[&<>'"]/g,
     tag => ({
       '&': '&amp;',
       '<': '&lt;',
@@ -83,174 +83,439 @@ function toggleLoader(isLoading, loaderElement = DOM.globalLoader) {
 }
 
 function renderUserProfile(user, repos) {
+
+  DOM.userCardContainer.innerHTML = '';
+
   if (!user) {
-    DOM.userCardContainer.innerHTML = `
-      <div class="welcome-card card">
-        <div class="welcome-icon" aria-hidden="true">🔍</div>
-        <h2>Search GitHub Profile</h2>
-        <p>Enter a username above to explore their profile details, statistics, and repositories.</p>
-      </div>
-    `;
+
+    const welcomeCard = document.createElement('div');
+    welcomeCard.className = 'welcome-card card';
+
+    const welcomeIcon = document.createElement('div');
+    welcomeIcon.className = 'welcome-icon';
+    welcomeIcon.setAttribute('aria-hidden', 'true');
+    welcomeIcon.textContent = '🔍';
+
+    const heading = document.createElement('h2');
+    heading.textContent = 'Search GitHub Profile';
+
+    const paragraph = document.createElement('p');
+    paragraph.textContent = 'Enter a username above to explore their profile details, statistics, and repositories.';
+
+    welcomeCard.appendChild(welcomeIcon);
+    welcomeCard.appendChild(heading);
+    welcomeCard.appendChild(paragraph);
+
+    DOM.userCardContainer.appendChild(welcomeCard);
     return;
   }
+
+
+  const profileCard = document.createElement('article');
+  profileCard.className = 'profile-card card fade-in';
+
+
+  const header = document.createElement('header');
+  header.className = 'profile-header';
+
+  const avatar = document.createElement('img');
+  avatar.className = 'profile-avatar';
+  avatar.src = sanitizeURL(user.avatar_url);
+  avatar.alt = (user.name || user.login) + "'s avatar";
+  avatar.width = 100;
+  avatar.height = 100;
+
+  const titleDiv = document.createElement('div');
+  titleDiv.className = 'profile-title';
+
+  const nameHeader = document.createElement('h2');
+  nameHeader.className = 'profile-name';
+  nameHeader.textContent = user.name || user.login;
+
+  const usernameLink = document.createElement('a');
+  usernameLink.className = 'profile-username';
+  usernameLink.href = sanitizeURL(user.html_url);
+  usernameLink.target = '_blank';
+  usernameLink.rel = 'noopener noreferrer';
+  usernameLink.textContent = '@' + user.login;
+
+  const joinSpan = document.createElement('span');
+  joinSpan.className = 'profile-join';
+  joinSpan.textContent = 'Joined ' + formatDate(user.created_at);
+
+  titleDiv.appendChild(nameHeader);
+  titleDiv.appendChild(usernameLink);
+  titleDiv.appendChild(joinSpan);
+
+  header.appendChild(avatar);
+  header.appendChild(titleDiv);
+  profileCard.appendChild(header);
+
+
+  const bioPara = document.createElement('p');
+  bioPara.className = 'profile-bio';
+  bioPara.textContent = user.bio || 'This profile has no bio';
+  profileCard.appendChild(bioPara);
+
+  
+  const statsSection = document.createElement('section');
+  statsSection.className = 'profile-stats';
+
+  const reposBlock = document.createElement('div');
+  reposBlock.className = 'stat-block';
+  const reposLabel = document.createElement('span');
+  reposLabel.className = 'stat-label';
+  reposLabel.textContent = 'Repos';
+  const reposValue = document.createElement('span');
+  reposValue.className = 'stat-value';
+  reposValue.textContent = formatNumber(user.public_repos);
+  reposBlock.appendChild(reposLabel);
+  reposBlock.appendChild(reposValue);
+  statsSection.appendChild(reposBlock);
+
+
+  const followersBlock = document.createElement('div');
+  followersBlock.className = 'stat-block';
+  const followersLabel = document.createElement('span');
+  followersLabel.className = 'stat-label';
+  followersLabel.textContent = 'Followers';
+  const followersValue = document.createElement('span');
+  followersValue.className = 'stat-value';
+  followersValue.textContent = formatNumber(user.followers);
+  followersBlock.appendChild(followersLabel);
+  followersBlock.appendChild(followersValue);
+  statsSection.appendChild(followersBlock);
+
+
+  const followingBlock = document.createElement('div');
+  followingBlock.className = 'stat-block';
+  const followingLabel = document.createElement('span');
+  followingLabel.className = 'stat-label';
+  followingLabel.textContent = 'Following';
+  const followingValue = document.createElement('span');
+  followingValue.className = 'stat-value';
+  followingValue.textContent = formatNumber(user.following);
+  followingBlock.appendChild(followingLabel);
+  followingBlock.appendChild(followingValue);
+  statsSection.appendChild(followingBlock);
+
+  profileCard.appendChild(statsSection);
+
+
+  const footer = document.createElement('footer');
+  footer.className = 'profile-meta';
+
+
+  const locationDiv = document.createElement('div');
+  locationDiv.className = 'meta-item';
+  if (!user.location) {
+    locationDiv.className = 'meta-item disabled';
+  }
+  const locationIcon = document.createElement('span');
+  locationIcon.className = 'meta-icon';
+  locationIcon.textContent = '📍';
+  const locationText = document.createElement('span');
+  locationText.className = 'meta-text';
+  locationText.textContent = user.location || 'Not Available';
+  locationDiv.appendChild(locationIcon);
+  locationDiv.appendChild(locationText);
+  footer.appendChild(locationDiv);
+
+
+  const blogDiv = document.createElement('div');
+  blogDiv.className = 'meta-item';
+  if (!user.blog) {
+    blogDiv.className = 'meta-item disabled';
+  }
+  const blogIcon = document.createElement('span');
+  blogIcon.className = 'meta-icon';
+  blogIcon.textContent = '🔗';
+  blogDiv.appendChild(blogIcon);
+
+  if (user.blog && sanitizeURL(user.blog)) {
+    const blogLink = document.createElement('a');
+    blogLink.className = 'meta-link';
+    blogLink.href = sanitizeURL(user.blog);
+    blogLink.target = '_blank';
+    blogLink.rel = 'noopener noreferrer';
+    blogLink.textContent = user.blog;
+    blogDiv.appendChild(blogLink);
+  } else {
+    const blogText = document.createElement('span');
+    blogText.className = 'meta-text';
+    blogText.textContent = 'Not Available';
+    blogDiv.appendChild(blogText);
+  }
+
+  footer.appendChild(blogDiv);
+  profileCard.appendChild(footer);
+  DOM.userCardContainer.appendChild(profileCard);
+
+
+  const reposCard = document.createElement('section');
+  reposCard.className = 'repos-card card fade-in';
+  reposCard.setAttribute('aria-label', 'Latest repositories');
+
+  const reposTitle = document.createElement('h3');
+  reposTitle.className = 'repos-title';
+  reposTitle.textContent = 'Latest Repositories';
+  reposCard.appendChild(reposTitle);
+
+  const reposList = document.createElement('div');
+  reposList.className = 'repos-list';
+
   const topRepos = [...repos]
     .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
     .slice(0, 5);
 
-  const reposHTML = topRepos.length > 0 
-    ? topRepos.map(repo => {
+  if (topRepos.length > 0) {
+
+    const reposFragment = document.createDocumentFragment();
+
+    topRepos.forEach(repo => {
+      const repoItem = document.createElement('div');
+      repoItem.className = 'repo-item';
+
+
+      const metaLeft = document.createElement('div');
+      metaLeft.className = 'repo-meta-left';
+
+      const repoLink = document.createElement('a');
+      repoLink.className = 'repo-link';
+      repoLink.href = sanitizeURL(repo.html_url);
+      repoLink.target = '_blank';
+      repoLink.rel = 'noopener noreferrer';
+      repoLink.setAttribute('aria-label', 'Repository ' + repo.name + ' (opens in a new tab)');
+      repoLink.textContent = repo.name;
+
+      const repoDetails = document.createElement('div');
+      repoDetails.className = 'repo-details';
+
+      if (repo.language) {
         const langColor = LANG_COLORS[repo.language] || '#8b949e';
-        const languageBadge = repo.language 
-          ? `<span class="repo-lang-badge">
-               <span class="lang-dot" style="background-color: ${langColor};"></span>
-               ${escapeHTML(repo.language)}
-             </span>`
-          : '';
+        const languageBadge = document.createElement('span');
+        languageBadge.className = 'repo-lang-badge';
 
-        return `
-          <div class="repo-item">
-            <div class="repo-meta-left">
-              <a href="${sanitizeURL(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="repo-link" aria-label="Repository ${escapeHTML(repo.name)} (opens in a new tab)">
-                ${escapeHTML(repo.name)}
-              </a>
-              <div class="repo-details">
-                ${languageBadge}
-                <span class="repo-updated">Updated ${formatDate(repo.updated_at)}</span>
-              </div>
-            </div>
-            <div class="repo-stats">
-              <span class="repo-stat-item" aria-label="${repo.stargazers_count} stars">
-                ⭐ ${formatNumber(repo.stargazers_count)}
-              </span>
-              <span class="repo-stat-item" aria-label="${repo.forks_count} forks">
-                🍴 ${formatNumber(repo.forks_count)}
-              </span>
-            </div>
-          </div>
-        `;
-      }).join('')
-    : '<p class="no-repos">No public repositories found.</p>';
+        const langDot = document.createElement('span');
+        langDot.className = 'lang-dot';
+        langDot.style.backgroundColor = langColor;
 
-  DOM.userCardContainer.innerHTML = `
-    <article class="profile-card card fade-in">
-      <header class="profile-header">
-        <img class="profile-avatar" src="${sanitizeURL(user.avatar_url)}" alt="${escapeHTML(user.name || user.login)}'s avatar" width="100" height="100">
-        <div class="profile-title">
-          <h2 class="profile-name">${escapeHTML(user.name || user.login)}</h2>
-          <a class="profile-username" href="${sanitizeURL(user.html_url)}" target="_blank" rel="noopener noreferrer">@${escapeHTML(user.login)}</a>
-          <span class="profile-join">Joined ${formatDate(user.created_at)}</span>
-        </div>
-      </header>
+        languageBadge.appendChild(langDot);
+        languageBadge.appendChild(document.createTextNode(' ' + repo.language));
+        repoDetails.appendChild(languageBadge);
+      }
 
-      <p class="profile-bio">${escapeHTML(user.bio || 'This profile has no bio')}</p>
+      const updatedSpan = document.createElement('span');
+      updatedSpan.className = 'repo-updated';
+      updatedSpan.textContent = 'Updated ' + formatDate(repo.updated_at);
+      repoDetails.appendChild(updatedSpan);
 
-      <section class="profile-stats">
-        <div class="stat-block">
-          <span class="stat-label">Repos</span>
-          <span class="stat-value">${formatNumber(user.public_repos)}</span>
-        </div>
-        <div class="stat-block">
-          <span class="stat-label">Followers</span>
-          <span class="stat-value">${formatNumber(user.followers)}</span>
-        </div>
-        <div class="stat-block">
-          <span class="stat-label">Following</span>
-          <span class="stat-value">${formatNumber(user.following)}</span>
-        </div>
-      </section>
+      metaLeft.appendChild(repoLink);
+      metaLeft.appendChild(repoDetails);
 
-      <footer class="profile-meta">
-        <div class="meta-item ${user.location ? '' : 'disabled'}">
-          <span class="meta-icon">📍</span>
-          <span class="meta-text">${escapeHTML(user.location || 'Not Available')}</span>
-        </div>
-        <div class="meta-item ${user.blog ? '' : 'disabled'}">
-          <span class="meta-icon">🔗</span>
-          ${user.blog && sanitizeURL(user.blog)
-            ? `<a href="${sanitizeURL(user.blog)}" target="_blank" rel="noopener noreferrer" class="meta-link">${escapeHTML(user.blog)}</a>`
-            : '<span class="meta-text">Not Available</span>'
-          }
-        </div>
-      </footer>
-    </article>
 
-    <section class="repos-card card fade-in" aria-label="Latest repositories">
-      <h3 class="repos-title">Latest Repositories</h3>
-      <div class="repos-list">
-        ${reposHTML}
-      </div>
-    </section>
-  `;
+      const repoStats = document.createElement('div');
+      repoStats.className = 'repo-stats';
+
+      const starSpan = document.createElement('span');
+      starSpan.className = 'repo-stat-item';
+      starSpan.setAttribute('aria-label', repo.stargazers_count + ' stars');
+      starSpan.textContent = '⭐ ' + formatNumber(repo.stargazers_count);
+
+      const forkSpan = document.createElement('span');
+      forkSpan.className = 'repo-stat-item';
+      forkSpan.setAttribute('aria-label', repo.forks_count + ' forks');
+      forkSpan.textContent = '🍴 ' + formatNumber(repo.forks_count);
+
+      repoStats.appendChild(starSpan);
+      repoStats.appendChild(forkSpan);
+
+      repoItem.appendChild(metaLeft);
+      repoItem.appendChild(repoStats);
+
+      reposFragment.appendChild(repoItem);
+    });
+
+    reposList.appendChild(reposFragment);
+  } else {
+    const noReposPara = document.createElement('p');
+    noReposPara.className = 'no-repos';
+    noReposPara.textContent = 'No public repositories found.';
+    reposList.appendChild(noReposPara);
+  }
+
+  reposCard.appendChild(reposList);
+  DOM.userCardContainer.appendChild(reposCard);
 }
 
-function createCombatantCardHTML(combatant, role) {
+function createCombatantCard(combatant, role) {
   if (combatant.error) {
-    return `
-      <div class="battle-card card error-card">
-        <div class="error-icon" aria-hidden="true">⚠️</div>
-        <h3>Error loading user</h3>
-        <p>${escapeHTML(combatant.error)}</p>
-      </div>
-    `;
+    const card = document.createElement('div');
+    card.className = 'battle-card card error-card';
+
+    const icon = document.createElement('div');
+    icon.className = 'error-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '⚠️';
+
+    const heading = document.createElement('h3');
+    heading.textContent = 'Error loading user';
+
+    const text = document.createElement('p');
+    text.textContent = combatant.error;
+
+    card.appendChild(icon);
+    card.appendChild(heading);
+    card.appendChild(text);
+    return card;
   }
 
   const user = combatant.data;
-  if (!user) return `<div class="battle-card card placeholder-combatant">Waiting for contestant...</div>`;
+  if (!user) {
+    const card = document.createElement('div');
+    card.className = 'battle-card card placeholder-combatant';
+    card.textContent = 'Waiting for contestant...';
+    return card;
+  }
 
   const isWinner = role === 'Winner';
   const isLoser = role === 'Loser';
   const isTie = role === 'Tie';
 
   let roleClass = '';
-  let roleBadge = '';
+  let roleBadgeText = '';
+  let roleBadgeClass = '';
 
   if (isWinner) {
     roleClass = 'combatant-winner';
-    roleBadge = '<span class="battle-badge badge-winner">WINNER</span>';
+    roleBadgeText = 'WINNER';
+    roleBadgeClass = 'badge-winner';
   } else if (isLoser) {
     roleClass = 'combatant-loser';
-    roleBadge = '<span class="battle-badge badge-loser">LOSER</span>';
+    roleBadgeText = 'LOSER';
+    roleBadgeClass = 'badge-loser';
   } else if (isTie) {
     roleClass = 'combatant-tie';
-    roleBadge = '<span class="battle-badge badge-tie">TIE</span>';
+    roleBadgeText = 'TIE';
+    roleBadgeClass = 'badge-tie';
   }
 
-  return `
-    <article class="battle-card card ${roleClass} fade-in">
-      ${roleBadge}
-      <header class="combatant-header">
-        <img class="combatant-avatar" src="${sanitizeURL(user.avatar_url)}" alt="${escapeHTML(user.name || user.login)}'s avatar" width="80" height="80">
-        <div class="combatant-title">
-          <h3 class="combatant-name">${escapeHTML(user.name || user.login)}</h3>
-          <a class="combatant-username" href="${sanitizeURL(user.html_url)}" target="_blank" rel="noopener noreferrer">@${escapeHTML(user.login)}</a>
-        </div>
-      </header>
+  const card = document.createElement('article');
+  card.className = 'battle-card card ' + roleClass + ' fade-in';
+  card.className = card.className.trim();
 
-      <div class="battle-score-row">
-        <span class="battle-score-label">⭐ Total Stars</span>
-        <span class="battle-score-value">${formatNumber(combatant.stars)}</span>
-      </div>
+  if (roleBadgeText) {
+    const badge = document.createElement('span');
+    badge.className = 'battle-badge ' + roleBadgeClass;
+    badge.textContent = roleBadgeText;
+    card.appendChild(badge);
+  }
 
-      <div class="battle-details-list">
-        <div class="battle-detail-item">
-          <span class="detail-label">Public Repositories</span>
-          <span class="detail-value">${formatNumber(user.public_repos)}</span>
-        </div>
-        <div class="battle-detail-item">
-          <span class="detail-label">Followers</span>
-          <span class="detail-value">${formatNumber(user.followers)}</span>
-        </div>
-        <div class="battle-detail-item">
-          <span class="detail-label">Following</span>
-          <span class="detail-value">${formatNumber(user.following)}</span>
-        </div>
-        <div class="battle-detail-item">
-          <span class="detail-label">Account Created</span>
-          <span class="detail-value">${formatDate(user.created_at)}</span>
-        </div>
-      </div>
-    </article>
-  `;
+
+  const header = document.createElement('header');
+  header.className = 'combatant-header';
+
+  const avatar = document.createElement('img');
+  avatar.className = 'combatant-avatar';
+  avatar.src = sanitizeURL(user.avatar_url);
+  avatar.alt = (user.name || user.login) + "'s avatar";
+  avatar.width = 80;
+  avatar.height = 80;
+
+  const titleDiv = document.createElement('div');
+  titleDiv.className = 'combatant-title';
+
+  const nameHeader = document.createElement('h3');
+  nameHeader.className = 'combatant-name';
+  nameHeader.textContent = user.name || user.login;
+
+  const usernameLink = document.createElement('a');
+  usernameLink.className = 'combatant-username';
+  usernameLink.href = sanitizeURL(user.html_url);
+  usernameLink.target = '_blank';
+  usernameLink.rel = 'noopener noreferrer';
+  usernameLink.textContent = '@' + user.login;
+
+  titleDiv.appendChild(nameHeader);
+  titleDiv.appendChild(usernameLink);
+  header.appendChild(avatar);
+  header.appendChild(titleDiv);
+  card.appendChild(header);
+
+
+  const scoreRow = document.createElement('div');
+  scoreRow.className = 'battle-score-row';
+
+  const scoreLabel = document.createElement('span');
+  scoreLabel.className = 'battle-score-label';
+  scoreLabel.textContent = '⭐ Total Stars';
+
+  const scoreValue = document.createElement('span');
+  scoreValue.className = 'battle-score-value';
+  scoreValue.textContent = formatNumber(combatant.stars);
+
+  scoreRow.appendChild(scoreLabel);
+  scoreRow.appendChild(scoreValue);
+  card.appendChild(scoreRow);
+
+
+  const detailsList = document.createElement('div');
+  detailsList.className = 'battle-details-list';
+
+
+  const reposItem = document.createElement('div');
+  reposItem.className = 'battle-detail-item';
+  const reposLabel = document.createElement('span');
+  reposLabel.className = 'detail-label';
+  reposLabel.textContent = 'Public Repositories';
+  const reposVal = document.createElement('span');
+  reposVal.className = 'detail-value';
+  reposVal.textContent = formatNumber(user.public_repos);
+  reposItem.appendChild(reposLabel);
+  reposItem.appendChild(reposVal);
+  detailsList.appendChild(reposItem);
+
+
+  const followersItem = document.createElement('div');
+  followersItem.className = 'battle-detail-item';
+  const followersLabel = document.createElement('span');
+  followersLabel.className = 'detail-label';
+  followersLabel.textContent = 'Followers';
+  const followersVal = document.createElement('span');
+  followersVal.className = 'detail-value';
+  followersVal.textContent = formatNumber(user.followers);
+  followersItem.appendChild(followersLabel);
+  followersItem.appendChild(followersVal);
+  detailsList.appendChild(followersItem);
+
+
+  const followingItem = document.createElement('div');
+  followingItem.className = 'battle-detail-item';
+  const followingLabel = document.createElement('span');
+  followingLabel.className = 'detail-label';
+  followingLabel.textContent = 'Following';
+  const followingVal = document.createElement('span');
+  followingVal.className = 'detail-value';
+  followingVal.textContent = formatNumber(user.following);
+  followingItem.appendChild(followingLabel);
+  followingItem.appendChild(followingVal);
+  detailsList.appendChild(followingItem);
+
+
+  const createdItem = document.createElement('div');
+  createdItem.className = 'battle-detail-item';
+  const createdLabel = document.createElement('span');
+  createdLabel.className = 'detail-label';
+  createdLabel.textContent = 'Account Created';
+  const createdVal = document.createElement('span');
+  createdVal.className = 'detail-value';
+  createdVal.textContent = formatDate(user.created_at);
+  createdItem.appendChild(createdLabel);
+  createdItem.appendChild(createdVal);
+  detailsList.appendChild(createdItem);
+
+  card.appendChild(detailsList);
+  return card;
 }
 
 function renderBattle(battleState) {
@@ -262,25 +527,55 @@ function renderBattle(battleState) {
   }
 
   if (error) {
-    DOM.battleResultsContainer.innerHTML = `
-      <div class="battle-error-card card fade-in">
-        <div class="error-icon" aria-hidden="true">⚠️</div>
-        <h3>Battle Failed</h3>
-        <p>${escapeHTML(error)}</p>
-      </div>
-    `;
+    DOM.battleResultsContainer.innerHTML = '';
+
+    const card = document.createElement('div');
+    card.className = 'battle-error-card card fade-in';
+
+    const icon = document.createElement('div');
+    icon.className = 'error-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '⚠️';
+
+    const heading = document.createElement('h3');
+    heading.textContent = 'Battle Failed';
+
+    const text = document.createElement('p');
+    text.textContent = error;
+
+    card.appendChild(icon);
+    card.appendChild(heading);
+    card.appendChild(text);
+
+    DOM.battleResultsContainer.appendChild(card);
     return;
   }
+
   if (!userA.data && !userB.data && !userA.error && !userB.error) {
-    DOM.battleResultsContainer.innerHTML = `
-      <div class="welcome-card card">
-        <div class="welcome-icon" aria-hidden="true">⚔️</div>
-        <h2>GitHub Code Battle</h2>
-        <p>Enter two GitHub usernames and press "Brawl" to compare their total repository stars and followers.</p>
-      </div>
-    `;
+    DOM.battleResultsContainer.innerHTML = '';
+
+    const card = document.createElement('div');
+    card.className = 'welcome-card card';
+
+    const icon = document.createElement('div');
+    icon.className = 'welcome-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '⚔️';
+
+    const heading = document.createElement('h2');
+    heading.textContent = 'GitHub Code Battle';
+
+    const text = document.createElement('p');
+    text.textContent = 'Enter two GitHub usernames and press "Brawl" to compare their total repository stars and followers.';
+
+    card.appendChild(icon);
+    card.appendChild(heading);
+    card.appendChild(text);
+
+    DOM.battleResultsContainer.appendChild(card);
     return;
   }
+
   let roleA = null;
   let roleB = null;
 
@@ -297,26 +592,48 @@ function renderBattle(battleState) {
     }
   }
 
-  const cardA_HTML = createCombatantCardHTML(userA, roleA);
-  const cardB_HTML = createCombatantCardHTML(userB, roleB);
+  const cardA = createCombatantCard(userA, roleA);
+  const cardB = createCombatantCard(userB, roleB);
 
-  DOM.battleResultsContainer.innerHTML = `
-    <div class="battle-arena">
-      ${cardA_HTML}
-      <div class="battle-versus-badge">VS</div>
-      ${cardB_HTML}
-    </div>
-  `;
+  DOM.battleResultsContainer.innerHTML = '';
+
+  const battleArena = document.createElement('div');
+  battleArena.className = 'battle-arena';
+
+  const vsBadge = document.createElement('div');
+  vsBadge.className = 'battle-versus-badge';
+  vsBadge.textContent = 'VS';
+
+  battleArena.appendChild(cardA);
+  battleArena.appendChild(vsBadge);
+  battleArena.appendChild(cardB);
+
+  DOM.battleResultsContainer.appendChild(battleArena);
 }
 
 function renderError(errorMessage) {
-  DOM.userCardContainer.innerHTML = `
-    <div class="error-card card fade-in">
-      <div class="error-icon" aria-hidden="true">🔍</div>
-      <h3>Search Failed</h3>
-      <p class="error-message">${escapeHTML(errorMessage)}</p>
-    </div>
-  `;
+  DOM.userCardContainer.innerHTML = '';
+
+  const card = document.createElement('div');
+  card.className = 'error-card card fade-in';
+
+  const icon = document.createElement('div');
+  icon.className = 'error-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = '🔍';
+
+  const heading = document.createElement('h3');
+  heading.textContent = 'Search Failed';
+
+  const text = document.createElement('p');
+  text.className = 'error-message';
+  text.textContent = errorMessage;
+
+  card.appendChild(icon);
+  card.appendChild(heading);
+  card.appendChild(text);
+
+  DOM.userCardContainer.appendChild(card);
 }
 
 export function render(state) {
